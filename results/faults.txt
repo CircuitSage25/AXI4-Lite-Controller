@@ -1,0 +1,3 @@
+DETECTED Ignore byte enables | FATAL: bench.sv:85: readback           1 addr=00 got=8a42fffc expected=8a42ffcd
+DETECTED Drop held read | FATAL: bench.sv:77: dropped or duplicated response           5
+DETECTED Accept misaligned write | FATAL: bench.sv:65: collision         256 read=91e0c0a3 expected=00000000 b=00 r=00

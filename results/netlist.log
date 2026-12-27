@@ -1,0 +1,4 @@
+VCD info: dumpfile build/trace.vcd opened for output.
+COVER 16 strobes | 3 AW/W orders | stalled B cycles 573 | stalled R cycles 561
+PASS 288 writes | 576 reads | 32 rejected writes | reset between AW and W
+tb/bench.sv:91: $finish called at 30760000 (1ps)

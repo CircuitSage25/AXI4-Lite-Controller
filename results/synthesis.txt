@@ -1,0 +1,24 @@
+Yosys 0.52 (git sha1 fee39a3284c90249e1d9684cf6944ffbbcbb8f90)
+
+axi_regs (flattened)
+Number of wires:                268
+   Number of wire bits:            518
+   Number of public wires:          30
+   Number of public wire bits:     280
+   Number of ports:                 21
+   Number of port bits:            106
+   Number of memories:               0
+   Number of memory bits:            0
+   Number of processes:              0
+   Number of cells:                451
+     $_ANDNOT_                      58
+     $_AND_                         42
+     $_DFFE_PP_                     76
+     $_MUX_                        100
+     $_NOR_                          5
+     $_NOT_                          4
+     $_ORNOT_                        5
+     $_OR_                          27
+     $_SDFFCE_PN0P_                 96
+     $_SDFFE_PN0P_                  36
+     $_SDFFE_PP0P_                   2
