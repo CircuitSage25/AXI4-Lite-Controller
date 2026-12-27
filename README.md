@@ -4,7 +4,7 @@
 
 This AXI4-Lite peripheral implements four 32-bit registers. Write address and data can arrive in either order. Each response stays valid until the manager accepts it, even when the next request is already waiting.
 
-[**RTL · axi_regs**](rtl/design.v) · [Verilog test](tb/check_v.v) · [SystemVerilog bench](tb/bench.sv) · [Day 2 results](https://github.com/CircuitSage25/ECE-Engineering-Portfolio/blob/main/DAY_2_RESULTS.md#project-10)
+[**RTL · axi_regs**](rtl/design.v) · [Verilog test](tb/check_v.v) · [SystemVerilog bench](tb/bench.sv) · [Verification results](https://github.com/CircuitSage25/ECE-Engineering-Portfolio/blob/main/RTL_PROTOCOL_RESULTS.md#project-10)
 
 ## Run a Verilog-only test
 
@@ -81,7 +81,7 @@ make verify              # both benches, lint, synthesis, replay, faults and lin
 gtkwave build/trace.vcd  # optional waveform viewer
 ```
 
-The [scripts](scripts/) keep generated files in `build/`. Compare `trace.vcd` and `netlist.vcd` using the bench signals. To refresh [results](results/), install Playwright in a virtual environment, run `python -m playwright install chromium` and then `make capture`. GitHub Actions retains logs and VCDs for seven days.
+The [scripts](scripts/) keep generated files in `build/`. Compare `trace.vcd` and `netlist.vcd` using the bench signals. To refresh [results](results/), install Playwright in a virtual environment, run `python -m playwright install chromium` and then `make capture`. GitHub Actions keeps logs and VCDs for one week.
 
 </details>
 
