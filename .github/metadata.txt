@@ -1,2 +1,2 @@
-AXI4-Lite register peripheral in Verilog with independent address and data channels, byte strobes and backpressure tests.
+AXI4-Lite register peripheral in Verilog with independent address and data channels, byte strobes, and backpressure tests.
 verilog rtl-design systemverilog design-verification iverilog verilator yosys axi4-lite amba memory-mapped-io

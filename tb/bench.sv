@@ -21,7 +21,7 @@ module bench;
         begin #5 aclk=1; #5 aclk=0; end
     endtask
     initial begin
-        `ifndef VERILATOR
+`ifndef VERILATOR
         $dumpfile("build/trace.vcd");
         $dumpvars(1,bench);
 `endif

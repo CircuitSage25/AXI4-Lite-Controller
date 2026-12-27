@@ -2,23 +2,35 @@
 
 [![Verilog RTL](assets/verilog.svg)](rtl/design.v) [![RTL and gate-level regression](https://github.com/CircuitSage25/AXI4-Lite-Controller/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/CircuitSage25/AXI4-Lite-Controller/actions/workflows/verify.yml)
 
-Write address and data can arrive in either order. This peripheral buffers them independently, applies byte enables once, and holds each response until the manager accepts it.
+This AXI4-Lite peripheral implements four 32-bit registers. Write address and data can arrive in either order. Each response stays valid until the manager accepts it, even when the next request is already waiting.
 
-[**Verilog RTL**](rtl/design.v) · [SystemVerilog bench](tb/bench.sv) · [Verification results](results/summary.txt) · [Synthesis report](results/synthesis.txt)
+[**RTL · axi_regs**](rtl/design.v) · [Verilog test](tb/check_v.v) · [SystemVerilog bench](tb/bench.sv) · [Day 2 results](https://github.com/CircuitSage25/ECE-Engineering-Portfolio/blob/main/DAY_2_RESULTS.md#project-10)
 
-## Simulation result
+## Run a Verilog-only test
 
-The write and read overlap. The first read sees the old word, then readback returns 1234ABCD.
+With Icarus Verilog, Python 3 and Make installed, run `make verilog` from the repository root. The [runner](scripts/verilog.py) compiles the design and the standalone bench using `iverilog -g2005`. No SystemVerilog sources are needed.
 
-![AXI4-Lite  /  write and read responses in Icarus Verilog](results/simulation.png)
+The manager holds VALID high and leaves the next request stable while stalled. It writes 64 words with BREADY pulsed every fifth clock, then reads 64 words with RREADY pulsed every fourth clock. Every accepted request must receive exactly one response. The final four words are `6000003C` through `6000003F`.
 
-The screenshot shows a window of the RTL trace with hexadecimal buses. The console reports the complete run.
+```text
+PASS sustained VALID | 64 writes and 64 reads | one response per request
+```
 
-## Architecture
+[View the RTL and synthesized netlist result](results/verilog.txt)
+
+## Simulation trace
+
+The first read captures the old word on the write commit edge. The second read returns `0x1234ABCD`.
+
+![AXI4-Lite register peripheral simulated signals](results/simulation.png)
+
+The trace comes from the SystemVerilog bench running in Icarus. Time is in nanoseconds, buses are hexadecimal and X indicates an unknown value.
+
+## Architecture and interface
 
 ```mermaid
 flowchart LR
-AW[AW address] --> A[Address buffer]
+  AW[AW address] --> A[Address buffer]
   W[W data and strobes] --> D[Data buffer]
   A --> C[Commit once]
   D --> C
@@ -37,7 +49,7 @@ AW[AW address] --> A[Address buffer]
 
 The peripheral returns OKAY (`00`) on legal accesses. A read accepted on the same edge as a write commits sees the previous value. R and B may stall independently. The design accepts PROT inputs without filtering.
 
-## Verification
+## Full regression
 
 The driver supplies address first, data first and both together. It changes each payload after acceptance to expose missing buffers. A mask-based model checks all 16 strobes across four words. Each write is paired with a concurrent read and a readback. The test resets an incomplete transaction, checks invalid and unaligned offsets and stalls each response for zero to four clocks.
 
@@ -46,31 +58,42 @@ COVER 16 strobes | 3 AW/W orders | stalled B cycles 573 | stalled R cycles 561
 PASS 288 writes | 576 reads | 32 rejected writes | reset between AW and W
 ```
 
-The same assertions passed in [Icarus RTL](results/rtl.log), [Verilator RTL](results/verilator.log) and [Icarus after Yosys synthesis](results/netlist.log). The regression compares the coverage and pass lines across runs. The [fault log](results/faults.txt) records three intentionally broken copies that compiled and then failed assertions. These checks measure specific scenarios and faults.
+| Check | Recorded evidence |
+|---|---|
+| Verilog-2005 bench | [Icarus RTL and netlist](results/verilog.txt) |
+| SystemVerilog bench | [Icarus RTL](results/rtl.log) · [Verilator RTL](results/verilator.log) · [Icarus netlist](results/netlist.log) |
+| Synthesis | [Yosys cell breakdown](results/synthesis.txt) · [Tool versions](results/summary.txt) |
+| Fault injection | [Three detected faults](results/faults.txt) · [Mutation script](scripts/faults.py) |
 
-## Reproduce the tests
+Each faulty copy must compile and trigger a testbench failure. The [CI workflow](.github/workflows/verify.yml) also compares fresh results with the committed Verilog and coverage reports.
 
-From a clean checkout on Ubuntu 24.04 or Debian 13, run
+<details>
+<summary><strong>Install the tools and reproduce the evidence</strong></summary>
+
+On Ubuntu 24.04 or Debian 13, run the following from the repository root.
 
 ```sh
 sudo apt-get update
 sudo apt-get install -y python3 make iverilog verilator g++ yosys gtkwave
-make sim                 # Icarus only
-make verify              # two simulators, synthesis, netlist replay, faults and links
-gtkwave build/trace.vcd  # optional interactive inspection
+make verilog             # standalone Verilog-2005 test
+make sim                 # SystemVerilog bench and RTL trace
+make verify              # both benches, lint, synthesis, replay, faults and links
+gtkwave build/trace.vcd  # optional waveform viewer
 ```
 
-The [build scripts](scripts/) keep temporary files in `build/`. Compare `trace.vcd` with `netlist.vcd` using the bench signals. To refresh [results](results/), install Playwright in a Python virtual environment, run `python -m playwright install chromium` and then `make capture`. The [CI workflow](.github/workflows/verify.yml) checks the recorded coverage and retains logs and VCD files for seven days.
+The [scripts](scripts/) keep generated files in `build/`. Compare `trace.vcd` and `netlist.vcd` using the bench signals. To refresh [results](results/), install Playwright in a virtual environment, run `python -m playwright install chromium` and then `make capture`. GitHub Actions retains logs and VCDs for seven days.
 
-GitHub language statistics count the Verilog implementation. SystemVerilog tests and Python automation are tracked separately.
+</details>
+
+## Design review
+
+**Why store write address and data separately?**
+
+Each AXI channel transfers on its own handshake. Requiring the two VALID signals to overlap can lose a previously accepted address or data beat. Separate buffers keep the pair intact until commit.
 
 ## Limits and next experiment
 
-This is a register peripheral with limited throughput. It has no manager, bursts or access permissions. Add a formal protocol checker and back-to-back requests under sustained load. Yosys reports generic cells. The tests establish no board measurements, timing closure or physical area.
-
-## Interview questions
-
-What goes wrong if AWVALID and WVALID must overlap? Which response fields must remain stable under backpressure?
+This is a register peripheral with limited throughput. It has no manager, bursts or access permissions. Next, add formal channel properties for arbitrary stalls. Generic synthesis does not measure timing, physical area or board behavior.
 
 ## References and license
 
