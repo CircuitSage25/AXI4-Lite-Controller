@@ -95,6 +95,10 @@ Each AXI channel transfers on its own handshake. Requiring the two VALID signals
 
 This is a register peripheral with limited throughput. It has no manager, bursts or access permissions. Next, add formal channel properties for arbitrary stalls. Generic synthesis does not measure timing, physical area or board behavior.
 
+## RTL and netlist comparison
+
+`make verify` [compares the traces](scripts/compare.py) of all 8 monitored outputs from the first reset edge at 5 ns. It checks settled values and transition times, including X and Z bits, and reports the first difference. See `build/comparison.txt` for the interval checked. This covers the simulated inputs with zero gate delays.
+
 ## References and license
 
 [Arm AMBA AXI protocol specification](https://developer.arm.com/documentation/ihi0022/latest/) · [Yosys](https://yosyshq.readthedocs.io/projects/yosys/en/latest/) · [MIT](LICENSE) · [Engineering portfolio](https://github.com/CircuitSage25/ECE-Engineering-Portfolio)
