@@ -18,13 +18,32 @@ PASS sustained VALID | 64 writes and 64 reads | one response per request
 
 [View the RTL and synthesized netlist result](results/verilog.txt)
 
-## Simulation trace
+## Simulation Results (Required)
 
-The first read captures the old word on the write commit edge. The second read returns `0x1234ABCD`.
+The annotated reference below pairs the test requirements with the original simulation output.
 
-![AXI4-Lite register peripheral simulated signals](results/simulation.png)
+A read on the write commit edge must see the old value. A subsequent read must return the new word, `0x1234ABCD`.
 
-The trace comes from the SystemVerilog bench running in Icarus. Time is in nanoseconds, buses are hexadecimal and X indicates an unknown value.
+![Annotated reference for AXI4-Lite – write and read responses](results/simulation.png)
+
+## Simulation Results (Observed)
+
+Native GTKWave 3.3.121 capture from the Icarus Verilog simulation. Marker times are in nanoseconds and bus values are hexadecimal.
+
+**130 ns** · The second response shows `rdata=1234ABCD` while both `rvalid` and `rready` are high.
+
+![GTKWave capture of AXI4-Lite – write and read responses](results/gtkwave.png)
+
+<details>
+<summary>Reopen this waveform in GTKWave</summary>
+
+After installing the project dependencies and GTKWave, run `make verify` from the repository root. Open the generated trace with the saved signal layout and marker.
+
+```sh
+gtkwave -6 -r results/gtkwave.rc build/trace.vcd results/gtkwave.gtkw
+```
+
+</details>
 
 ## Architecture and interface
 
@@ -78,10 +97,10 @@ sudo apt-get install -y python3 make iverilog verilator g++ yosys gtkwave
 make verilog             # standalone Verilog-2005 test
 make sim                 # SystemVerilog bench and RTL trace
 make verify              # both benches, lint, synthesis, replay, faults and links
-gtkwave build/trace.vcd  # optional waveform viewer
+gtkwave -6 -r results/gtkwave.rc build/trace.vcd results/gtkwave.gtkw
 ```
 
-The [scripts](scripts/) keep generated files in `build/`. Compare `trace.vcd` and `netlist.vcd` using the bench signals. To refresh [results](results/), install Playwright in a virtual environment, run `python -m playwright install chromium` and then `make capture`. GitHub Actions keeps logs and VCDs for one week.
+The [scripts](scripts/) keep generated files in `build/`. Compare `trace.vcd` and `netlist.vcd` using the bench signals. To refresh the annotated reference, install Playwright in a virtual environment, run `python -m playwright install chromium` and then `make capture`. GitHub Actions keeps logs and VCDs for one week.
 
 </details>
 

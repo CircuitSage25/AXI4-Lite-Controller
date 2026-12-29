@@ -1,0 +1,33 @@
+[size] 1490 483
+[pos] 20 20
+*-14.45531233 130000 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1 -1
+[timestart] 30000
+[sst_width] 1
+[signals_width] 316
+[sst_expanded] 0
+@200
+-Stimulus
+@28
+bench.aclk
+@28
+bench.awvalid
+@28
+bench.wvalid
+@28
+bench.arvalid
+@28
+bench.bready
+@28
+bench.rready
+@200
+-Bus responses
+@28
+bench.awready
+@28
+bench.wready
+@28
+bench.bvalid
+@28
+bench.rvalid
+@22
+bench.rdata[31:0]
